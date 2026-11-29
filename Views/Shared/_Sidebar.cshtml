@@ -1,0 +1,112 @@
+@* Sidebar Menu Navigasi SIM Klinik *@
+@{
+    var pengontrolSaatIni = ViewContext.RouteData.Values["controller"]?.ToString();
+    var aksiSaatIni = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<aside class="sidebar-klinik" id="sidebarKlinik">
+    <!-- Logo & Nama Klinik -->
+    <div class="sidebar-logo">
+        <div class="d-flex align-items-center gap-2">
+            <div class="bg-primary text-white rounded-3 p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+                <i class="bi bi-hospital fs-5"></i>
+            </div>
+            <div>
+                <h6 class="mb-0 text-white fw-bold tracking-wide">SIM KLINIK</h6>
+                <small class="text-xs text-info" style="font-size: 0.72rem;">Pratama Rawat Jalan</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Navigasi -->
+    <div class="sidebar-menu">
+        <div class="sidebar-heading">Menu Utama</div>
+        <a asp-controller="Beranda" asp-action="Index" class="sidebar-link @(pengontrolSaatIni == "Beranda" ? "aktif" : "")">
+            <i class="bi bi-speedometer2"></i>
+            <span>Dasbor</span>
+        </a>
+
+        <div class="sidebar-heading">Pelayanan Pasien</div>
+        <a href="#menuPendaftaran" class="sidebar-link" data-bs-toggle="collapse" role="button" aria-expanded="false">
+            <i class="bi bi-card-checklist"></i>
+            <span class="flex-grow-1">Pendaftaran & Antrean</span>
+            <i class="bi bi-chevron-down small"></i>
+        </a>
+        <div class="collapse ps-3 pe-2" id="menuPendaftaran">
+            <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-person-plus"></i> Pendaftaran Baru</a>
+            <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-list-ol"></i> Antrean Hari Ini</a>
+        </div>
+
+        <a href="#" class="sidebar-link">
+            <i class="bi bi-people"></i>
+            <span>Data Pasien</span>
+        </a>
+
+        <a href="#" class="sidebar-link">
+            <i class="bi bi-heart-pulse"></i>
+            <span>Pemeriksaan Awal</span>
+        </a>
+
+        <a href="#" class="sidebar-link">
+            <i class="bi bi-clipboard2-pulse"></i>
+            <span>Pemeriksaan Dokter</span>
+        </a>
+
+        <div class="sidebar-heading">Farmasi & Kasir</div>
+        <a href="#menuFarmasi" class="sidebar-link" data-bs-toggle="collapse" role="button" aria-expanded="false">
+            <i class="bi bi-capsule-pill"></i>
+            <span class="flex-grow-1">Farmasi & Obat</span>
+            <i class="bi bi-chevron-down small"></i>
+        </a>
+        <div class="collapse ps-3 pe-2" id="menuFarmasi">
+            <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-prescription2"></i> Resep Dokter</a>
+            <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-boxes"></i> Data Obat & Stok</a>
+            <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-arrow-left-right"></i> Mutasi Obat</a>
+        </div>
+
+        <a href="#menuKasir" class="sidebar-link" data-bs-toggle="collapse" role="button" aria-expanded="false">
+            <i class="bi bi-cash-coin"></i>
+            <span class="flex-grow-1">Kasir & Pembayaran</span>
+            <i class="bi bi-chevron-down small"></i>
+        </a>
+        <div class="collapse ps-3 pe-2" id="menuKasir">
+            <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-receipt"></i> Tagihan Pasien</a>
+            <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-safe"></i> Rekap Kas Harian</a>
+        </div>
+
+        <div class="sidebar-heading">Pengaturan & Laporan</div>
+        <a href="#" class="sidebar-link">
+            <i class="bi bi-database-gear"></i>
+            <span>Master Data</span>
+        </a>
+
+        <a href="#" class="sidebar-link">
+            <i class="bi bi-bar-chart-line"></i>
+            <span>Laporan Klinik</span>
+        </a>
+
+        <a href="#" class="sidebar-link">
+            <i class="bi bi-shield-lock"></i>
+            <span>Pengguna & Role</span>
+        </a>
+    </div>
+
+    <!-- Informasi Profil Bawah -->
+    <div class="sidebar-profil d-flex align-items-center justify-content-between">
+        <div class="d-flex align-items-center gap-2 overflow-hidden">
+            <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center text-white" style="width: 34px; height: 34px; min-width: 34px;">
+                <i class="bi bi-person-fill"></i>
+            </div>
+            <div class="overflow-hidden">
+                <div class="text-white small fw-bold text-truncate">@User.Identity?.Name</div>
+                <div class="text-muted" style="font-size: 0.72rem;">@(User.IsInRole("Super Admin") ? "Super Admin" : "Petugas")</div>
+            </div>
+        </div>
+        <form asp-controller="Akun" asp-action="Keluar" method="post" class="m-0 p-0">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-sm btn-outline-danger border-0 p-1" title="Keluar dari Sistem">
+                <i class="bi bi-box-arrow-right fs-6"></i>
+            </button>
+        </form>
+    </div>
+</aside>
