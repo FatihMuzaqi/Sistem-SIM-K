@@ -1,29 +1,88 @@
-var builder = WebApplication.CreateBuilder(args);
+using System;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using SimKlinik.Data;
+using SimKlinik.Models;
 
-// Add services to the container.
-builder.Services.AddControllersWithViews();
+var pembangun = WebApplication.CreateBuilder(args);
 
-var app = builder.Build();
+// Konfigurasi koneksi database MySQL menggunakan Pomelo EF Core
+var stringKoneksi = pembangun.Configuration.GetConnectionString("KoneksiDefault")
+    ?? throw new InvalidOperationException("String koneksi 'KoneksiDefault' tidak ditemukan.");
 
-// Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+var versiServerMySql = ServerVersion.AutoDetect(stringKoneksi);
+
+pembangun.Services.AddDbContext<KlinikDbContext>(opsi =>
+    opsi.UseMySql(stringKoneksi, versiServerMySql));
+
+// Konfigurasi ASP.NET Core Identity dengan model Pengguna dan PeranPengguna
+pembangun.Services.AddIdentity<Pengguna, PeranPengguna>(opsi =>
 {
-    app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-    app.UseHsts();
+    opsi.Password.RequireDigit = true;
+    opsi.Password.RequireLowercase = false;
+    opsi.Password.RequireNonAlphanumeric = false;
+    opsi.Password.RequireUppercase = false;
+    opsi.Password.RequiredLength = 6;
+    opsi.User.RequireUniqueEmail = false;
+})
+.AddEntityFrameworkStores<KlinikDbContext>()
+.AddDefaultTokenProviders();
+
+// Konfigurasi Cookie Autentikasi
+pembangun.Services.ConfigureApplicationCookie(opsi =>
+{
+    opsi.LoginPath = "/Akun/Masuk";
+    opsi.LogoutPath = "/Akun/Keluar";
+    opsi.AccessDeniedPath = "/Akun/AksesDitolak";
+    opsi.ExpireTimeSpan = TimeSpan.FromHours(8);
+    opsi.SlidingExpiration = true;
+    opsi.Cookie.HttpOnly = true;
+    opsi.Cookie.Name = ".SimKlinik.Sesi";
+});
+
+// Registrasi Controller dan Razor Views
+pembangun.Services.AddControllersWithViews();
+
+var aplikasi = pembangun.Build();
+
+// Jalankan migrasi database otomatis dan pembenihan data awal (data seeder)
+using (var lingkup = aplikasi.Services.CreateScope())
+{
+    var penyediaLayanan = lingkup.ServiceProvider;
+    try
+    {
+        var konteks = penyediaLayanan.GetRequiredService<KlinikDbContext>();
+        await konteks.Database.MigrateAsync();
+        await InisialisasiDatabase.BenihkanDataAwal(penyediaLayanan);
+    }
+    catch (Exception pengecualian)
+    {
+        var pencatat = penyediaLayanan.GetRequiredService<Microsoft.Extensions.Logging.ILogger<Program>>();
+        pencatat.LogError(pengecualian, "Terjadi kesalahan saat migrasi database atau pembenihan data awal.");
+    }
 }
 
-app.UseHttpsRedirection();
-app.UseRouting();
+// Konfigurasi alur kerja HTTP (Pipeline)
+if (!aplikasi.Environment.IsDevelopment())
+{
+    aplikasi.UseExceptionHandler("/Beranda/Galat");
+    aplikasi.UseHsts();
+}
 
-app.UseAuthorization();
+aplikasi.UseHttpsRedirection();
+aplikasi.UseStaticFiles();
 
-app.MapStaticAssets();
+aplikasi.UseRouting();
 
-app.MapControllerRoute(
+aplikasi.UseAuthentication();
+aplikasi.UseAuthorization();
+
+aplikasi.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+    pattern: "{controller=Beranda}/{action=Index}/{id?}");
 
-
-app.Run();
+aplikasi.Run();
