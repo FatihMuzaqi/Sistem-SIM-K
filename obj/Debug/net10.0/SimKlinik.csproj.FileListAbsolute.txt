@@ -95,7 +95,6 @@ C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\obj\Debug\net10.0\rjsmcsh
 C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\obj\Debug\net10.0\scopedcss\Views\Shared\_Layout.cshtml.rz.scp.css
 C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\obj\Debug\net10.0\scopedcss\bundle\SimKlinik.styles.css
 C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\obj\Debug\net10.0\scopedcss\projectbundle\SimKlinik.bundle.scp.css
-C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\obj\Debug\net10.0\compressed\pnvv05ak66-{0}-b9sayid5wm-b9sayid5wm.gz
 C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\obj\Debug\net10.0\compressed\v02dor25y9-{0}-61n19gt1b8-61n19gt1b8.gz
 C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\obj\Debug\net10.0\compressed\is1ci5ri9d-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\obj\Debug\net10.0\compressed\yrmgal4dyw-{0}-bqjiyaj88i-bqjiyaj88i.gz
@@ -187,3 +186,4 @@ C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\bin\Debug\net10.0\ru\Micr
 C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\bin\Debug\net10.0\tr\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.resources.dll
 C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\bin\Debug\net10.0\zh-Hans\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.resources.dll
 C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\bin\Debug\net10.0\zh-Hant\Microsoft.CodeAnalysis.Workspaces.MSBuild.BuildHost.resources.dll
+C:\Users\ACER\Documents\PEMROGRAMMAN\.NET SIMRS KLINIK\obj\Debug\net10.0\compressed\pnvv05ak66-{0}-hslf6fg7yd-hslf6fg7yd.gz
