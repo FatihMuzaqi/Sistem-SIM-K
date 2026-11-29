@@ -31,8 +31,32 @@ build_property._RazorSourceGeneratorDebug =
 build_property.EffectiveAnalysisLevelStyle = 10.0
 build_property.EnableCodeStyleSeverity = 
 
+[C:/Users/ACER/Documents/PEMROGRAMMAN/.NET SIMRS KLINIK/Views/Akun/AksesDitolak.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWt1blxBa3Nlc0RpdG9sYWsuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/ACER/Documents/PEMROGRAMMAN/.NET SIMRS KLINIK/Views/Akun/Masuk.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQWt1blxNYXN1ay5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/ACER/Documents/PEMROGRAMMAN/.NET SIMRS KLINIK/Views/Beranda/Index.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcQmVyYW5kYVxJbmRleC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/ACER/Documents/PEMROGRAMMAN/.NET SIMRS KLINIK/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/ACER/Documents/PEMROGRAMMAN/.NET SIMRS KLINIK/Views/Shared/_NavigasiAtas.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9OYXZpZ2FzaUF0YXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/ACER/Documents/PEMROGRAMMAN/.NET SIMRS KLINIK/Views/Shared/_Notifikasi.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9Ob3RpZmlrYXNpLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/ACER/Documents/PEMROGRAMMAN/.NET SIMRS KLINIK/Views/Shared/_Sidebar.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXF9TaWRlYmFyLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/ACER/Documents/PEMROGRAMMAN/.NET SIMRS KLINIK/Views/Shared/_ValidationScriptsPartial.cshtml]

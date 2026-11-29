@@ -1,0 +1,109 @@
+@model MasukViewModel
+@{
+    ViewData["Title"] = "Masuk ke Sistem";
+    Layout = "_Layout";
+}
+
+<div class="halaman-masuk">
+    <div class="kartu-masuk">
+        <div class="kop-masuk">
+            <div class="d-inline-flex align-items-center justify-content-center bg-white text-primary rounded-circle mb-3 shadow-sm" style="width: 58px; height: 58px;">
+                <i class="bi bi-hospital fs-2 text-primary"></i>
+            </div>
+            <h4 class="fw-bold mb-1">SIM KLINIK</h4>
+            <p class="mb-0 text-light opacity-75 small">Sistem Informasi Manajemen Fasilitas Pelayanan Kesehatan</p>
+        </div>
+
+        <div class="p-4 p-md-5">
+            <h5 class="fw-bold text-dark mb-1">Selamat Datang</h5>
+            <p class="text-muted small mb-4">Silakan masukkan nama pengguna dan kata sandi Anda</p>
+
+            <form asp-controller="Akun" asp-action="Masuk" method="post" id="formMasuk">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="TautanBalik" />
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="NamaPengguna" class="form-label small fw-bold text-secondary"></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted border-end-0">
+                            <i class="bi bi-person"></i>
+                        </span>
+                        <input asp-for="NamaPengguna" class="form-control border-start-0 ps-1" placeholder="Masukkan username atau email" autofocus required />
+                    </div>
+                    <span asp-validation-for="NamaPengguna" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label asp-for="KataSandi" class="form-label small fw-bold text-secondary mb-1"></label>
+                    </div>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-muted border-end-0">
+                            <i class="bi bi-lock"></i>
+                        </span>
+                        <input asp-for="KataSandi" type="password" id="inputKataSandi" class="form-control border-start-0 border-end-0 ps-1" placeholder="Masukkan kata sandi" required />
+                        <button class="btn btn-light border border-start-0 text-muted" type="button" id="tombolLihatSandi" tabindex="-1">
+                            <i class="bi bi-eye" id="ikonMata"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="KataSandi" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4 form-check">
+                    <input asp-for="IngatSaya" class="form-check-input" />
+                    <label asp-for="IngatSaya" class="form-check-label small text-muted"></label>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold shadow-sm d-flex align-items-center justify-content-center gap-2" id="tombolKirimMasuk">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    <span>Masuk ke Sistem</span>
+                </button>
+            </form>
+
+            <!-- Bantuan Akun Default Sistem -->
+            <div class="mt-4 pt-3 border-top text-start">
+                <div class="alert alert-info py-2 px-3 small mb-0 border-0 bg-info-subtle text-info-emphasis">
+                    <div class="d-flex align-items-center gap-1 fw-bold mb-1">
+                        <i class="bi bi-shield-check"></i>
+                        <span>Akun Default Super Admin:</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Nama Pengguna:</span>
+                        <code>superadmin</code>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Kata Sandi:</span>
+                        <code>Admin@123</code>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var tombolLihatSandi = document.getElementById("tombolLihatSandi");
+            var inputKataSandi = document.getElementById("inputKataSandi");
+            var ikonMata = document.getElementById("ikonMata");
+
+            if (tombolLihatSandi && inputKataSandi && ikonMata) {
+                tombolLihatSandi.addEventListener("click", function () {
+                    if (inputKataSandi.type === "password") {
+                        inputKataSandi.type = "text";
+                        ikonMata.classList.remove("bi-eye");
+                        ikonMata.classList.add("bi-eye-slash");
+                    } else {
+                        inputKataSandi.type = "password";
+                        ikonMata.classList.remove("bi-eye-slash");
+                        ikonMata.classList.add("bi-eye");
+                    }
+                });
+            }
+        });
+    </script>
+}
