@@ -1,0 +1,268 @@
+@model DaftarPendaftaranViewModel
+@{
+    ViewData["Title"] = "Daftar Pendaftaran Kunjungan";
+    Layout = "_Layout";
+    var paginasi = Model.HalamanPendaftaran;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h4 class="fw-bold mb-1 text-dark"><i class="bi bi-card-checklist text-primary me-2"></i>Pendaftaran Kunjungan Pasien</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a asp-controller="Beranda" asp-action="Index">Dasbor</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Pendaftaran</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-controller="Antrean" asp-action="Index" asp-route-tanggal="@Model.TanggalFilter?.ToString("yyyy-MM-dd")" class="btn btn-outline-success d-inline-flex align-items-center gap-2 px-3 py-2">
+            <i class="bi bi-megaphone-fill"></i>
+            <span>Papan Antrean</span>
+        </a>
+        @if (User.IsInRole("Super Admin") || User.IsInRole("Admin Klinik") || User.IsInRole("Pendaftaran"))
+        {
+            <a asp-action="Daftar" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm px-3 py-2">
+                <i class="bi bi-plus-circle-fill"></i>
+                <span>Pendaftaran Baru</span>
+            </a>
+        }
+    </div>
+</div>
+
+<!-- Ringkasan Statistik Kunjungan -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card kartu-statistik p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label-metrik">Total Kunjungan</div>
+                    <div class="angka-metrik">@Model.TotalHariIni</div>
+                </div>
+                <div class="ikon-kotak bg-primary-subtle text-primary">
+                    <i class="bi bi-journal-medical"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card kartu-statistik p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label-metrik">Pasien Umum</div>
+                    <div class="angka-metrik text-dark">@Model.TotalUmumHariIni</div>
+                </div>
+                <div class="ikon-kotak bg-secondary-subtle text-secondary">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card kartu-statistik p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label-metrik">Pasien BPJS</div>
+                    <div class="angka-metrik text-success">@Model.TotalBpjsHariIni</div>
+                </div>
+                <div class="ikon-kotak bg-success-subtle text-success">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card kartu-statistik p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="label-metrik">Batal / Tdk Hadir</div>
+                    <div class="angka-metrik text-danger">@Model.TotalBatalHariIni</div>
+                </div>
+                <div class="ikon-kotak bg-danger-subtle text-danger">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter & Pencarian -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-bold text-secondary mb-1">Pencarian</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="cari" value="@Model.KataKunci" class="form-control border-start-0 ps-1" placeholder="No. Kunjungan / Antrean / RM / Nama..." />
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-secondary mb-1">Tanggal</label>
+                <input type="date" name="tanggal" value="@Model.TanggalFilter?.ToString("yyyy-MM-dd")" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-secondary mb-1">Poliklinik</label>
+                <select name="poliId" asp-items="ViewBag.DaftarPoli" class="form-select">
+                    <option value="">-- Semua Poli --</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-secondary mb-1">Penjamin</label>
+                <select name="jenisPasien" class="form-select">
+                    <option value="">-- Semua --</option>
+                    <option value="Umum" selected="@(Model.JenisPasienFilter == "Umum")">Umum</option>
+                    <option value="BPJS" selected="@(Model.JenisPasienFilter == "BPJS")">BPJS</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-bold text-secondary mb-1">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">-- Semua Status --</option>
+                    <option value="Menunggu" selected="@(Model.StatusFilter == "Menunggu")">Menunggu</option>
+                    <option value="Dipanggil" selected="@(Model.StatusFilter == "Dipanggil")">Dipanggil</option>
+                    <option value="DalamPemeriksaan" selected="@(Model.StatusFilter == "DalamPemeriksaan")">Dalam Pemeriksaan</option>
+                    <option value="Selesai" selected="@(Model.StatusFilter == "Selesai")">Selesai</option>
+                    <option value="Batal" selected="@(Model.StatusFilter == "Batal")">Batal</option>
+                    <option value="TidakHadir" selected="@(Model.StatusFilter == "TidakHadir")">Tidak Hadir</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-flex gap-1">
+                <button type="submit" class="btn btn-primary w-100" title="Terapkan Filter"><i class="bi bi-filter"></i></button>
+                <a asp-action="Index" class="btn btn-outline-secondary" title="Reset Filter"><i class="bi bi-arrow-clockwise"></i></a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabel Daftar Pendaftaran -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table tabel-modern mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>No. Antrean</th>
+                    <th>No. Kunjungan</th>
+                    <th>Pasien</th>
+                    <th>Poliklinik & Dokter</th>
+                    <th>Jadwal Praktik</th>
+                    <th>Penjamin</th>
+                    <th>Status</th>
+                    <th class="text-center" style="width: 120px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (paginasi.DaftarItem.Any())
+                {
+                    @foreach (var item in paginasi.DaftarItem)
+                    {
+                        <tr>
+                            <td>
+                                <span class="badge bg-dark font-monospace fs-6 px-2.5 py-1.5">
+                                    @(item.Antrean?.NomorAntrean ?? "-")
+                                </span>
+                            </td>
+                            <td>
+                                <a asp-action="Detail" asp-route-id="@item.Id" class="fw-bold text-primary text-decoration-none font-monospace">
+                                    @item.NomorKunjungan
+                                </a>
+                                <div class="small text-muted">@item.WaktuDibuat.ToString("HH:mm") WIB</div>
+                            </td>
+                            <td>
+                                <div class="fw-bold text-dark">@(item.Pasien?.NamaPasien ?? "-")</div>
+                                <small class="text-muted"><code>@(item.Pasien?.NomorRekamMedis ?? "-")</code> • NIK: @(item.Pasien?.NIK ?? "-")</small>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle mb-1">
+                                    @(item.Poli?.NamaPoli ?? "-")
+                                </span>
+                                <div class="small fw-semibold text-dark">@(item.Dokter?.NamaDokter ?? "-")</div>
+                            </td>
+                            <td class="small">
+                                @if (item.JadwalDokter != null)
+                                {
+                                    <div><span class="badge bg-light text-dark border">@item.JadwalDokter.Hari</span></div>
+                                    <span class="text-muted">@item.JadwalDokter.JamMulai.ToString(@"hh\:mm") - @item.JadwalDokter.JamSelesai.ToString(@"hh\:mm")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Reguler Poli</span>
+                                }
+                            </td>
+                            <td>
+                                @if (item.JenisPasien == "BPJS")
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">BPJS</span>
+                                    <div class="small text-muted font-monospace">@(item.NomorKartuBPJS ?? "-")</div>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary">Umum</span>
+                                }
+                            </td>
+                            <td>
+                                @switch (item.StatusPendaftaran)
+                                {
+                                    case "Menunggu":
+                                        <span class="lencana-status bg-warning-subtle text-warning border border-warning-subtle"><i class="bi bi-clock"></i> Menunggu</span>
+                                        break;
+                                    case "Dipanggil":
+                                        <span class="lencana-status bg-primary-subtle text-primary border border-primary-subtle"><i class="bi bi-megaphone"></i> Dipanggil</span>
+                                        break;
+                                    case "DalamPemeriksaan":
+                                        <span class="lencana-status bg-info-subtle text-info border border-info-subtle"><i class="bi bi-heart-pulse"></i> Diperiksa</span>
+                                        break;
+                                    case "Selesai":
+                                        <span class="lencana-status bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle"></i> Selesai</span>
+                                        break;
+                                    case "TidakHadir":
+                                        <span class="lencana-status bg-secondary-subtle text-secondary border border-secondary-subtle"><i class="bi bi-person-slash"></i> Tidak Hadir</span>
+                                        break;
+                                    default:
+                                        <span class="lencana-status bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-x-circle"></i> @item.StatusPendaftaran</span>
+                                        break;
+                                }
+                            </td>
+                            <td class="text-center">
+                                <a asp-action="Detail" asp-route-id="@item.Id" class="btn btn-sm btn-outline-info" title="Lihat Bukti & Detail">
+                                    <i class="bi bi-eye me-1"></i> Detail
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="8" class="text-center py-5 text-muted">
+                            <i class="bi bi-calendar2-x display-4 d-block mb-2 opacity-50"></i>
+                            <h6 class="fw-semibold">Belum ada pendaftaran kunjungan untuk kriteria ini</h6>
+                            <p class="small mb-0">Silakan klik tombol "Pendaftaran Baru" untuk mendaftarkan pasien baru atau lama.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (paginasi.TotalHalaman > 1)
+    {
+        <div class="card-footer bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <span class="text-muted small">Halaman <strong>@paginasi.HalamanSaatIni</strong> dari <strong>@paginasi.TotalHalaman</strong> (Total @paginasi.TotalItem kunjungan)</span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(!paginasi.AdaHalamanSebelumnya ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-halaman="@(paginasi.HalamanSaatIni - 1)" asp-route-tanggal="@Model.TanggalFilter?.ToString("yyyy-MM-dd")" asp-route-poliId="@Model.PoliIdFilter" asp-route-status="@Model.StatusFilter" asp-route-jenisPasien="@Model.JenisPasienFilter" asp-route-cari="@Model.KataKunci"><i class="bi bi-chevron-left"></i></a>
+                </li>
+                @for (int p = 1; p <= paginasi.TotalHalaman; p++)
+                {
+                    <li class="page-item @(p == paginasi.HalamanSaatIni ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-halaman="@p" asp-route-tanggal="@Model.TanggalFilter?.ToString("yyyy-MM-dd")" asp-route-poliId="@Model.PoliIdFilter" asp-route-status="@Model.StatusFilter" asp-route-jenisPasien="@Model.JenisPasienFilter" asp-route-cari="@Model.KataKunci">@p</a>
+                    </li>
+                }
+                <li class="page-item @(!paginasi.AdaHalamanBerikutnya ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-halaman="@(paginasi.HalamanSaatIni + 1)" asp-route-tanggal="@Model.TanggalFilter?.ToString("yyyy-MM-dd")" asp-route-poliId="@Model.PoliIdFilter" asp-route-status="@Model.StatusFilter" asp-route-jenisPasien="@Model.JenisPasienFilter" asp-route-cari="@Model.KataKunci"><i class="bi bi-chevron-right"></i></a>
+                </li>
+            </ul>
+        </div>
+    }
+</div>

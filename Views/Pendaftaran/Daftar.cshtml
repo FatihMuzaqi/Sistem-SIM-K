@@ -1,0 +1,503 @@
+@model PendaftaranViewModel
+@{
+    ViewData["Title"] = "Pendaftaran Pasien Baru & Lama";
+    Layout = "_Layout";
+    var pasienTerpilih = ViewBag.PasienTerpilih as Pasien;
+    var daftarPasienTerbaru = ViewBag.DaftarPasienTerbaru as List<Pasien> ?? new List<Pasien>();
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+                <li class="breadcrumb-item"><a asp-controller="Beranda" asp-action="Index">Dasbor</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Pendaftaran</a></li>
+                <li class="breadcrumb-item active">Pendaftaran Baru</li>
+            </ol>
+        </nav>
+        <h4 class="fw-bold text-dark mb-0"><i class="bi bi-person-lines-fill text-primary me-2"></i>Loket Pendaftaran Kunjungan Rawat Jalan</h4>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-secondary px-3"><i class="bi bi-arrow-left me-1"></i> Daftar Kunjungan</a>
+</div>
+
+<form asp-action="Daftar" method="post" id="formPendaftaran">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="ModePasien" id="inputModePasien" />
+    <input type="hidden" asp-for="PasienId" id="inputPasienId" />
+    <input type="hidden" asp-for="JadwalDokterId" id="inputJadwalDokterId" />
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
+
+    <div class="row g-4">
+        <!-- KOLOM KIRI: PEMILIHAN PASIEN LAMA ATAU REGISTRASI PASIEN BARU -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-header bg-white border-bottom pt-3 pb-0 px-4">
+                    <ul class="nav nav-tabs border-0" id="tabModePasien" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold @(Model.ModePasien == "Lama" ? "active text-primary" : "text-muted")" id="tab-lama" type="button" data-mode="Lama">
+                                <i class="bi bi-person-check me-1"></i> Pasien Lama (Terdaftar)
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link fw-bold @(Model.ModePasien == "Baru" ? "active text-primary" : "text-muted")" id="tab-baru" type="button" data-mode="Baru">
+                                <i class="bi bi-person-plus me-1"></i> Pasien Baru (Buat RM Otomatis)
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="card-body p-4">
+                    <!-- PANEL PASIEN LAMA -->
+                    <div id="panelPasienLama" style="display: @(Model.ModePasien == "Lama" ? "block" : "none");">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-secondary">Cari Pasien (Nama / No. RM / NIK / No. BPJS)</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                                <input type="text" id="inputCariPasien" class="form-control border-start-0" placeholder="Ketik minimal 2 karakter atau klik tombol Cari..." />
+                                <button type="button" id="tombolCariPasien" class="btn btn-primary px-3">Cari Pasien</button>
+                            </div>
+                            <span asp-validation-for="PasienId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Kartu Pasien Terpilih -->
+                        <div id="kartuPasienTerpilih" class="alert alert-primary bg-primary-subtle border-primary-subtle rounded-3 p-3 mb-3" style="display: @(pasienTerpilih != null ? "block" : "none");">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <span class="badge bg-primary mb-1">Pasien Terpilih</span>
+                                    <h6 class="fw-bold text-dark mb-1" id="labelNamaPasienTerpilih">@(pasienTerpilih?.NamaPasien ?? "-")</h6>
+                                    <div class="small text-secondary">
+                                        No. RM: <code class="fw-bold" id="labelRmTerpilih">@(pasienTerpilih?.NomorRekamMedis ?? "-")</code> •
+                                        NIK: <span id="labelNikTerpilih">@(pasienTerpilih?.NIK ?? "-")</span>
+                                    </div>
+                                    <div class="small text-secondary mt-1">
+                                        JK: <span id="labelJkTerpilih">@(pasienTerpilih?.JenisKelamin ?? "-")</span> •
+                                        Tgl Lahir: <span id="labelTglLahirTerpilih">@(pasienTerpilih?.TanggalLahir.ToString("dd/MM/yyyy") ?? "-")</span> •
+                                        Telp: <span id="labelTelpTerpilih">@(pasienTerpilih?.NomorTelepon ?? "-")</span>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-danger" id="tombolBatalPilihPasien" title="Ganti Pasien">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Daftar Hasil Pencarian / Pasien Terbaru -->
+                        <div class="border rounded-3 overflow-hidden">
+                            <div class="bg-light px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+                                <span class="small fw-bold text-secondary" id="judulDaftarPasien">Daftar Pasien Terbaru (Klik Pilih)</span>
+                                <span class="badge bg-secondary-subtle text-secondary small" id="jumlahHasilPasien">@daftarPasienTerbaru.Count Data</span>
+                            </div>
+                            <div class="table-responsive" style="max-height: 290px; overflow-y: auto;">
+                                <table class="table table-sm table-hover mb-0 align-middle">
+                                    <thead class="table-light small">
+                                        <tr>
+                                            <th>No. RM</th>
+                                            <th>Nama Pasien</th>
+                                            <th>NIK</th>
+                                            <th>Penjamin</th>
+                                            <th class="text-end">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tabelHasilPasien" class="small">
+                                        @if (daftarPasienTerbaru.Any())
+                                        {
+                                            @foreach (var p in daftarPasienTerbaru)
+                                            {
+                                                <tr>
+                                                    <td><code class="fw-bold">@p.NomorRekamMedis</code></td>
+                                                    <td class="fw-semibold">@p.NamaPasien</td>
+                                                    <td>@p.NIK</td>
+                                                    <td>
+                                                        <span class="badge @(p.JenisPenjaminDefault == "BPJS" ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary")">@p.JenisPenjaminDefault</span>
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <button type="button"
+                                                                class="btn btn-sm btn-outline-primary tombol-pilih-pasien"
+                                                                data-id="@p.Id"
+                                                                data-rm="@p.NomorRekamMedis"
+                                                                data-nik="@p.NIK"
+                                                                data-nama="@p.NamaPasien"
+                                                                data-jk="@p.JenisKelamin"
+                                                                data-tgllahir="@p.TanggalLahir.ToString("dd/MM/yyyy")"
+                                                                data-telp="@(p.NomorTelepon ?? "-")"
+                                                                data-penjamin="@p.JenisPenjaminDefault"
+                                                                data-bpjs="@(p.NomorKartuBPJS ?? "")">
+                                                            Pilih
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <tr>
+                                                <td colspan="5" class="text-center py-3 text-muted">Belum ada data pasien terdaftar. Silakan pilih tab Pasien Baru.</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL PASIEN BARU -->
+                    <div id="panelPasienBaru" style="display: @(Model.ModePasien == "Baru" ? "block" : "none");">
+                        <div class="alert alert-info bg-info-subtle border-info-subtle small mb-3">
+                            <i class="bi bi-info-circle-fill me-1"></i> Nomor Rekam Medis (<strong>RM-@DateTime.Today.Year-XXXX</strong>) akan diterbitkan otomatis saat pendaftaran disimpan.
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="NIKBaru" class="form-label small fw-bold text-secondary"></label>
+                                <input asp-for="NIKBaru" class="form-control" maxlength="16" placeholder="16 digit NIK sesuai KTP" />
+                                <span asp-validation-for="NIKBaru" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="NamaPasienBaru" class="form-label small fw-bold text-secondary"></label>
+                                <input asp-for="NamaPasienBaru" class="form-control" placeholder="Nama lengkap pasien" />
+                                <span asp-validation-for="NamaPasienBaru" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="JenisKelaminBaru" class="form-label small fw-bold text-secondary"></label>
+                                <select asp-for="JenisKelaminBaru" class="form-select">
+                                    <option value="Laki-laki">Laki-laki</option>
+                                    <option value="Perempuan">Perempuan</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="GolonganDarahBaru" class="form-label small fw-bold text-secondary"></label>
+                                <select asp-for="GolonganDarahBaru" class="form-select">
+                                    <option value="">-- Pilih Golongan Darah --</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="AB">AB</option>
+                                    <option value="O">O</option>
+                                    <option value="-">Tidak Tahu</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="TempatLahirBaru" class="form-label small fw-bold text-secondary"></label>
+                                <input asp-for="TempatLahirBaru" class="form-control" placeholder="Kota lahir" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="TanggalLahirBaru" class="form-label small fw-bold text-secondary"></label>
+                                <input asp-for="TanggalLahirBaru" type="date" class="form-control" />
+                                <span asp-validation-for="TanggalLahirBaru" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="NomorTeleponBaru" class="form-label small fw-bold text-secondary"></label>
+                                <input asp-for="NomorTeleponBaru" class="form-control" placeholder="08xxxxxxxxxx" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="AlamatBaru" class="form-label small fw-bold text-secondary"></label>
+                                <input asp-for="AlamatBaru" class="form-control" placeholder="Alamat domisili singkat" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- KOLOM KANAN: PILIH POLI, DOKTER, JADWAL, PENJAMIN & SIMPAN -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-hospital text-primary me-2"></i>Tujuan Poliklinik & Dokter</h6>
+                    <span class="badge bg-light text-dark border font-monospace">@Model.NomorKunjunganPratinjau</span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-3">
+                        <label asp-for="TanggalKunjungan" class="form-label small fw-bold text-secondary"></label>
+                        <input asp-for="TanggalKunjungan" type="date" id="inputTanggalKunjungan" class="form-control" required />
+                        <span asp-validation-for="TanggalKunjungan" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PoliId" class="form-label small fw-bold text-secondary"></label>
+                        <select asp-for="PoliId" asp-items="ViewBag.DaftarPoli" id="selectPoli" class="form-select" required>
+                            <option value="0">-- Pilih Poliklinik Tujuan --</option>
+                        </select>
+                        <span asp-validation-for="PoliId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="DokterId" class="form-label small fw-bold text-secondary"></label>
+                        <select asp-for="DokterId" asp-items="ViewBag.DaftarDokter" id="selectDokter" class="form-select" required>
+                            <option value="0">-- Pilih Dokter Pemeriksa --</option>
+                        </select>
+                        <span asp-validation-for="DokterId" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Daftar Jadwal Praktik Dokter Terkait -->
+                    <div class="mb-3" id="wadahJadwalDokter" style="display: none;">
+                        <label class="form-label small fw-bold text-secondary">Jadwal Praktik Dokter & Sisa Kuota</label>
+                        <div id="daftarKartuJadwal" class="d-flex flex-column gap-2"></div>
+                        <span asp-validation-for="JadwalDokterId" class="text-danger small"></span>
+                    </div>
+
+                    <hr class="my-3 opacity-25" />
+
+                    <div class="mb-3">
+                        <label asp-for="JenisPasien" class="form-label small fw-bold text-secondary"></label>
+                        <select asp-for="JenisPasien" id="selectJenisPasien" class="form-select" required>
+                            <option value="Umum">Pasien Umum (Mandiri / Tunai)</option>
+                            <option value="BPJS">Pasien BPJS Kesehatan</option>
+                        </select>
+                        <span asp-validation-for="JenisPasien" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3" id="kotakBpjsPendaftaran" style="display: @(Model.JenisPasien == "BPJS" ? "block" : "none");">
+                        <label asp-for="NomorKartuBPJS" class="form-label small fw-bold text-secondary"></label>
+                        <input asp-for="NomorKartuBPJS" id="inputNomorBpjs" class="form-control font-monospace" placeholder="Nomor 13 digit kartu BPJS" />
+                        <span asp-validation-for="NomorKartuBPJS" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="KeluhanUtama" class="form-label small fw-bold text-secondary"></label>
+                        <textarea asp-for="KeluhanUtama" rows="2" class="form-control" placeholder="Keluhan awal pasien saat mendaftar..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold shadow-sm d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-check2-circle fs-5"></i>
+                        <span>Simpan Pendaftaran & Terbitkan Antrean</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const inputMode = document.getElementById("inputModePasien");
+            const tabLama = document.getElementById("tab-lama");
+            const tabBaru = document.getElementById("tab-baru");
+            const panelLama = document.getElementById("panelPasienLama");
+            const panelBaru = document.getElementById("panelPasienBaru");
+
+            function ubahMode(mode) {
+                inputMode.value = mode;
+                if (mode === "Baru") {
+                    tabBaru.classList.add("active", "text-primary");
+                    tabBaru.classList.remove("text-muted");
+                    tabLama.classList.remove("active", "text-primary");
+                    tabLama.classList.add("text-muted");
+                    panelBaru.style.display = "block";
+                    panelLama.style.display = "none";
+                } else {
+                    tabLama.classList.add("active", "text-primary");
+                    tabLama.classList.remove("text-muted");
+                    tabBaru.classList.remove("active", "text-primary");
+                    tabBaru.classList.add("text-muted");
+                    panelLama.style.display = "block";
+                    panelBaru.style.display = "none";
+                }
+            }
+
+            tabLama.addEventListener("click", () => ubahMode("Lama"));
+            tabBaru.addEventListener("click", () => ubahMode("Baru"));
+
+            // Jenis Penjamin BPJS
+            const selectJenis = document.getElementById("selectJenisPasien");
+            const kotakBpjs = document.getElementById("kotakBpjsPendaftaran");
+            const inputBpjs = document.getElementById("inputNomorBpjs");
+
+            function aturTampilanBpjs() {
+                kotakBpjs.style.display = selectJenis.value === "BPJS" ? "block" : "none";
+            }
+            selectJenis.addEventListener("change", aturTampilanBpjs);
+            aturTampilanBpjs();
+
+            // Pilih Pasien Lama
+            const inputPasienId = document.getElementById("inputPasienId");
+            const kartuTerpilih = document.getElementById("kartuPasienTerpilih");
+
+            function pilihPasienDariElemen(data) {
+                inputPasienId.value = data.id;
+                document.getElementById("labelNamaPasienTerpilih").textContent = data.nama;
+                document.getElementById("labelRmTerpilih").textContent = data.rm;
+                document.getElementById("labelNikTerpilih").textContent = data.nik;
+                document.getElementById("labelJkTerpilih").textContent = data.jk;
+                document.getElementById("labelTglLahirTerpilih").textContent = data.tgllahir;
+                document.getElementById("labelTelpTerpilih").textContent = data.telp;
+                kartuTerpilih.style.display = "block";
+
+                if (data.penjamin) {
+                    selectJenis.value = data.penjamin;
+                    inputBpjs.value = data.bpjs || "";
+                    aturTampilanBpjs();
+                }
+            }
+
+            document.getElementById("tombolBatalPilihPasien").addEventListener("click", function () {
+                inputPasienId.value = "";
+                kartuTerpilih.style.display = "none";
+            });
+
+            function pasangListenerPilih() {
+                document.querySelectorAll(".tombol-pilih-pasien").forEach(btn => {
+                    btn.addEventListener("click", function () {
+                        pilihPasienDariElemen({
+                            id: this.dataset.id,
+                            rm: this.dataset.rm,
+                            nik: this.dataset.nik,
+                            nama: this.dataset.nama,
+                            jk: this.dataset.jk,
+                            tgllahir: this.dataset.tgllahir,
+                            telp: this.dataset.telp,
+                            penjamin: this.dataset.penjamin,
+                            bpjs: this.dataset.bpjs
+                        });
+                    });
+                });
+            }
+            pasangListenerPilih();
+
+            // Pencarian Cepat Pasien AJAX
+            const inputCari = document.getElementById("inputCariPasien");
+            const tombolCari = document.getElementById("tombolCariPasien");
+            const tbodyPasien = document.getElementById("tabelHasilPasien");
+
+            async function cariPasienAsync() {
+                const kataKunci = encodeURIComponent(inputCari.value.trim());
+                const resp = await fetch(`/Pendaftaran/CariPasien?kataKunci=${kataKunci}`);
+                const data = await resp.json();
+
+                document.getElementById("judulDaftarPasien").textContent = inputCari.value.trim()
+                    ? `Hasil Pencarian "${inputCari.value.trim()}"`
+                    : "Daftar Pasien Terbaru (Klik Pilih)";
+                document.getElementById("jumlahHasilPasien").textContent = `${data.length} Data`;
+
+                if (data.length === 0) {
+                    tbodyPasien.innerHTML = `<tr><td colspan="5" class="text-center py-3 text-muted">Pasien tidak ditemukan. Silakan gunakan tab Pasien Baru.</td></tr>`;
+                    return;
+                }
+
+                tbodyPasien.innerHTML = data.map(p => `
+                    <tr>
+                        <td><code class="fw-bold">${p.nomorRekamMedis}</code></td>
+                        <td class="fw-semibold">${p.namaPasien}</td>
+                        <td>${p.nik}</td>
+                        <td><span class="badge ${p.jenisPenjaminDefault === 'BPJS' ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">${p.jenisPenjaminDefault}</span></td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-primary tombol-pilih-pasien"
+                                data-id="${p.id}"
+                                data-rm="${p.nomorRekamMedis}"
+                                data-nik="${p.nik}"
+                                data-nama="${p.namaPasien}"
+                                data-jk="${p.jenisKelamin}"
+                                data-tgllahir="${p.tanggalLahir}"
+                                data-telp="${p.nomorTelepon}"
+                                data-penjamin="${p.jenisPenjaminDefault}"
+                                data-bpjs="${p.nomorKartuBPJS}">
+                                Pilih
+                            </button>
+                        </td>
+                    </tr>
+                `).join("");
+                pasangListenerPilih();
+            }
+
+            tombolCari.addEventListener("click", cariPasienAsync);
+            inputCari.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    cariPasienAsync();
+                }
+            });
+
+            // Pembaruan Dinamis Dokter & Jadwal Dokter Berdasarkan Poli + Tanggal
+            const selectPoli = document.getElementById("selectPoli");
+            const selectDokter = document.getElementById("selectDokter");
+            const inputTanggal = document.getElementById("inputTanggalKunjungan");
+            const wadahJadwal = document.getElementById("wadahJadwalDokter");
+            const daftarKartuJadwal = document.getElementById("daftarKartuJadwal");
+            const inputJadwalId = document.getElementById("inputJadwalDokterId");
+
+            let dataDokterPoli = [];
+
+            async function muatDokterDanJadwal() {
+                const poliId = selectPoli.value;
+                const tanggal = inputTanggal.value;
+
+                selectDokter.innerHTML = `<option value="0">-- Pilih Dokter Pemeriksa --</option>`;
+                wadahJadwal.style.display = "none";
+                daftarKartuJadwal.innerHTML = "";
+                inputJadwalId.value = "";
+
+                if (!poliId || poliId === "0") return;
+
+                const resp = await fetch(`/Pendaftaran/DapatkanDokterDanJadwal?poliId=${poliId}&tanggalKunjungan=${tanggal}`);
+                dataDokterPoli = await resp.json();
+
+                dataDokterPoli.forEach(d => {
+                    const opt = document.createElement("option");
+                    opt.value = d.id;
+                    opt.textContent = `${d.namaDokter} (${d.spesialisasi})`;
+                    selectDokter.appendChild(opt);
+                });
+
+                if (dataDokterPoli.length === 1) {
+                    selectDokter.value = dataDokterPoli[0].id;
+                    tampilkanJadwalDokter();
+                }
+            }
+
+            function tampilkanJadwalDokter() {
+                const dokterId = parseInt(selectDokter.value);
+                daftarKartuJadwal.innerHTML = "";
+                inputJadwalId.value = "";
+
+                const dokter = dataDokterPoli.find(d => d.id === dokterId);
+                if (!dokter || !dokter.daftarJadwal || dokter.daftarJadwal.length === 0) {
+                    wadahJadwal.style.display = "block";
+                    daftarKartuJadwal.innerHTML = `<div class="alert alert-warning py-2 px-3 small mb-0">Dokter belum memiliki jadwal tetap terdaftar. Pendaftaran tetap dapat dilanjutkan sebagai layanan poli reguler.</div>`;
+                    return;
+                }
+
+                wadahJadwal.style.display = "block";
+                let jadwalOtomatis = dokter.daftarJadwal.find(j => j.sesuaiHariKunjungan && j.sisaKuota > 0)
+                    || dokter.daftarJadwal.find(j => j.sesuaiHariKunjungan)
+                    || dokter.daftarJadwal[0];
+
+                dokter.daftarJadwal.forEach(j => {
+                    const terpilih = jadwalOtomatis && jadwalOtomatis.id === j.id;
+                    if (terpilih) inputJadwalId.value = j.id;
+
+                    const penuh = j.sisaKuota <= 0;
+                    const div = document.createElement("label");
+                    div.className = `border rounded-3 p-2.5 d-flex justify-content-between align-items-center cursor-pointer ${terpilih ? 'border-primary bg-primary-subtle' : 'bg-light'} ${penuh ? 'opacity-75' : ''}`;
+                    div.innerHTML = `
+                        <div class="d-flex align-items-center gap-2">
+                            <input type="radio" name="pilihJadwalRadio" value="${j.id}" ${terpilih ? 'checked' : ''} ${penuh ? 'disabled' : ''} class="form-check-input mt-0" />
+                            <div>
+                                <div class="fw-bold small text-dark">${j.hari} (${j.jamMulai} - ${j.jamSelesai} WIB) ${j.sesuaiHariKunjungan ? '<span class="badge bg-success ms-1">Hari Kunjungan</span>' : ''}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">Kuota: ${j.terpakai}/${j.kuotaPasien} terisi</div>
+                            </div>
+                        </div>
+                        <span class="badge ${penuh ? 'bg-danger' : 'bg-info-subtle text-info border border-info-subtle'}">
+                            ${penuh ? 'Penuh' : 'Sisa ' + j.sisaKuota}
+                        </span>
+                    `;
+                    div.querySelector("input").addEventListener("change", function () {
+                        inputJadwalId.value = this.value;
+                        daftarKartuJadwal.querySelectorAll("label").forEach(lbl => lbl.classList.remove("border-primary", "bg-primary-subtle"));
+                        div.classList.add("border-primary", "bg-primary-subtle");
+                    });
+                    daftarKartuJadwal.appendChild(div);
+                });
+            }
+
+            selectPoli.addEventListener("change", muatDokterDanJadwal);
+            inputTanggal.addEventListener("change", muatDokterDanJadwal);
+            selectDokter.addEventListener("change", tampilkanJadwalDokter);
+
+            if (selectPoli.value && selectPoli.value !== "0") {
+                muatDokterDanJadwal();
+            }
+        });
+    </script>
+}
