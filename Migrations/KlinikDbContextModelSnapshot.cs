@@ -1140,6 +1140,10 @@ namespace SimKlinik.Migrations
                         .HasColumnType("int")
                         .HasColumnName("dokter_id");
 
+                    b.Property<int?>("JadwalDokterId")
+                        .HasColumnType("int")
+                        .HasColumnName("jadwal_dokter_id");
+
                     b.Property<string>("JenisPasien")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -1188,6 +1192,8 @@ namespace SimKlinik.Migrations
                     b.HasIndex("DibuatOlehPenggunaId");
 
                     b.HasIndex("DokterId");
+
+                    b.HasIndex("JadwalDokterId");
 
                     b.HasIndex("NomorKunjungan")
                         .IsUnique();
@@ -2162,6 +2168,11 @@ namespace SimKlinik.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("SimKlinik.Models.JadwalDokter", "JadwalDokter")
+                        .WithMany("DaftarPendaftaran")
+                        .HasForeignKey("JadwalDokterId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SimKlinik.Models.Pasien", "Pasien")
                         .WithMany("DaftarPendaftaran")
                         .HasForeignKey("PasienId")
@@ -2177,6 +2188,8 @@ namespace SimKlinik.Migrations
                     b.Navigation("DibuatOlehPengguna");
 
                     b.Navigation("Dokter");
+
+                    b.Navigation("JadwalDokter");
 
                     b.Navigation("Pasien");
 
@@ -2326,6 +2339,11 @@ namespace SimKlinik.Migrations
                     b.Navigation("DaftarPendaftaran");
 
                     b.Navigation("DaftarRekamMedis");
+                });
+
+            modelBuilder.Entity("SimKlinik.Models.JadwalDokter", b =>
+                {
+                    b.Navigation("DaftarPendaftaran");
                 });
 
             modelBuilder.Entity("SimKlinik.Models.KategoriObat", b =>
