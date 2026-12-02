@@ -32,6 +32,9 @@ namespace SimKlinik.Models
         [Column("dokter_id")]
         public int DokterId { get; set; }
 
+        [Column("jadwal_dokter_id")]
+        public int? JadwalDokterId { get; set; }
+
         [Required]
         [Column("tanggal_kunjungan")]
         public DateTime TanggalKunjungan { get; set; } = DateTime.Today;
@@ -69,6 +72,9 @@ namespace SimKlinik.Models
 
         [ForeignKey("DokterId")]
         public virtual Dokter? Dokter { get; set; }
+
+        [ForeignKey("JadwalDokterId")]
+        public virtual JadwalDokter? JadwalDokter { get; set; }
 
         [ForeignKey("DibuatOlehPenggunaId")]
         public virtual Pengguna? DibuatOlehPengguna { get; set; }

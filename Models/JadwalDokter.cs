@@ -40,5 +40,7 @@ namespace SimKlinik.Models
         // Relasi navigasi
         [ForeignKey("DokterId")]
         public virtual Dokter? Dokter { get; set; }
+
+        public virtual ICollection<Pendaftaran> DaftarPendaftaran { get; set; } = new List<Pendaftaran>();
     }
 }

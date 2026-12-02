@@ -123,6 +123,12 @@ namespace SimKlinik.Data
                 .HasForeignKey(p => p.PasienId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            pembangunModel.Entity<Pendaftaran>()
+                .HasOne(p => p.JadwalDokter)
+                .WithMany(j => j.DaftarPendaftaran)
+                .HasForeignKey(p => p.JadwalDokterId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             pembangunModel.Entity<Tagihan>()
                 .HasOne(t => t.Pendaftaran)
                 .WithMany(p => p.DaftarTagihan)
