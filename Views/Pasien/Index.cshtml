@@ -1,0 +1,214 @@
+@model HalamanPaginasi<Pasien>
+@{
+    ViewData["Title"] = "Data Pasien";
+    Layout = "_Layout";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h4 class="fw-bold mb-1 text-dark"><i class="bi bi-people-fill text-primary me-2"></i>Data Pasien Klinik</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a asp-controller="Beranda" asp-action="Index">Dasbor</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Pasien</li>
+            </ol>
+        </nav>
+    </div>
+    @if (User.IsInRole("Super Admin") || User.IsInRole("Admin Klinik") || User.IsInRole("Pendaftaran"))
+    {
+        <a asp-action="Tambah" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm px-3 py-2">
+            <i class="bi bi-person-plus-fill"></i>
+            <span>Daftar Pasien Baru</span>
+        </a>
+    }
+</div>
+
+<!-- Kartu Filter & Pencarian -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-center">
+            <div class="col-md-9">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" name="cari" value="@Model.KataKunci" class="form-control border-start-0 ps-1" placeholder="Cari berdasarkan Nama Pasien, No. Rekam Medis (RM), NIK, atau No. Telepon..." />
+                </div>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-filter me-1"></i> Cari
+                </button>
+                @if (!string.IsNullOrEmpty(Model.KataKunci))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary" title="Reset Pencarian">
+                        <i class="bi bi-arrow-clockwise"></i>
+                    </a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabel Data Pasien -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table tabel-modern mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>No. RM</th>
+                    <th>NIK</th>
+                    <th>Nama Pasien</th>
+                    <th>Jenis Kelamin</th>
+                    <th>Tgl Lahir / Usia</th>
+                    <th>No. Telepon</th>
+                    <th>Penjamin</th>
+                    <th>Status</th>
+                    <th class="text-center" style="width: 150px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.DaftarItem.Any())
+                {
+                    @foreach (var pasien in Model.DaftarItem)
+                    {
+                        var usia = DateTime.Today.Year - pasien.TanggalLahir.Year;
+                        if (pasien.TanggalLahir.Date > DateTime.Today.AddYears(-usia)) { usia--; }
+
+                        <tr>
+                            <td>
+                                <span class="badge bg-dark fw-bold px-2 py-1">@pasien.NomorRekamMedis</span>
+                            </td>
+                            <td><code>@pasien.NIK</code></td>
+                            <td>
+                                <a asp-action="Detail" asp-route-id="@pasien.Id" class="fw-bold text-primary text-decoration-none">
+                                    @pasien.NamaPasien
+                                </a>
+                            </td>
+                            <td>
+                                @if (pasien.JenisKelamin == "Laki-laki")
+                                {
+                                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i class="bi bi-gender-male me-1"></i>Laki-laki</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-gender-female me-1"></i>Perempuan</span>
+                                }
+                            </td>
+                            <td>
+                                <div>@pasien.TanggalLahir.ToString("dd/MM/yyyy")</div>
+                                <small class="text-muted">(@usia tahun)</small>
+                            </td>
+                            <td>@(pasien.NomorTelepon ?? "-")</td>
+                            <td>
+                                @if (pasien.JenisPenjaminDefault == "BPJS")
+                                {
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">BPJS</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary-subtle text-secondary">Umum</span>
+                                }
+                            </td>
+                            <td>
+                                @if (pasien.ApakahAktif)
+                                {
+                                    <span class="badge bg-success-subtle text-success">Aktif</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger">Nonaktif</span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a asp-action="Detail" asp-route-id="@pasien.Id" class="btn btn-outline-info" title="Lihat Rincian Pasien">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    @if (User.IsInRole("Super Admin") || User.IsInRole("Admin Klinik") || User.IsInRole("Pendaftaran"))
+                                    {
+                                        <a asp-action="Ubah" asp-route-id="@pasien.Id" class="btn btn-outline-warning" title="Ubah Data Pasien">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+                                    }
+                                    @if (User.IsInRole("Super Admin") || User.IsInRole("Admin Klinik"))
+                                    {
+                                        <button type="button" class="btn btn-outline-danger" title="Hapus Pasien" data-bs-toggle="modal" data-bs-target="#modalHapus_@pasien.Id">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    }
+                                </div>
+
+                                <!-- Modal Konfirmasi Hapus Pasien -->
+                                <div class="modal fade" id="modalHapus_@pasien.Id" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content rounded-4 border-0">
+                                            <div class="modal-header border-0 pb-0">
+                                                <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Konfirmasi Hapus</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                                            </div>
+                                            <div class="modal-body text-start py-3">
+                                                <p class="mb-1 text-muted">Apakah Anda yakin ingin menghapus data pasien berikut?</p>
+                                                <div class="p-3 bg-light rounded-3 mt-2">
+                                                    <div><strong>No. RM:</strong> @pasien.NomorRekamMedis</div>
+                                                    <div><strong>Nama Pasien:</strong> @pasien.NamaPasien</div>
+                                                    <div><strong>NIK:</strong> @pasien.NIK</div>
+                                                </div>
+                                                <small class="text-danger d-block mt-2">*Data riwayat rekam medis tetap tersimpan untuk integritas hukum klinik (soft delete).</small>
+                                            </div>
+                                            <div class="modal-footer border-0 pt-0">
+                                                <button type="button" class="btn btn-light px-3" data-bs-dismiss="modal">Batal</button>
+                                                <form asp-action="Hapus" asp-route-id="@pasien.Id" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-danger px-3">Ya, Hapus Pasien</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted">
+                            <i class="bi bi-person-x display-4 d-block mb-2 opacity-50"></i>
+                            <h6 class="fw-semibold">Tidak ada data pasien yang ditemukan</h6>
+                            <p class="small text-muted mb-0">Silakan lakukan pencarian lain atau tambahkan data pasien baru.</p>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginasi -->
+    @if (Model.TotalHalaman > 1)
+    {
+        <div class="card-footer bg-white border-0 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="text-muted small">
+                Menampilkan halaman <strong>@Model.HalamanSaatIni</strong> dari <strong>@Model.TotalHalaman</strong> (Total @Model.TotalItem data pasien)
+            </span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(!Model.AdaHalamanSebelumnya ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-halaman="@(Model.HalamanSaatIni - 1)" asp-route-cari="@Model.KataKunci">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                </li>
+                @for (int p = 1; p <= Model.TotalHalaman; p++)
+                {
+                    <li class="page-item @(p == Model.HalamanSaatIni ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-halaman="@p" asp-route-cari="@Model.KataKunci">@p</a>
+                    </li>
+                }
+                <li class="page-item @(!Model.AdaHalamanBerikutnya ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-halaman="@(Model.HalamanSaatIni + 1)" asp-route-cari="@Model.KataKunci">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    }
+</div>

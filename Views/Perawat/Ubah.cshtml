@@ -1,0 +1,59 @@
+@model Perawat
+@{
+    ViewData["Title"] = "Ubah Data Perawat";
+    Layout = "_Layout";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="mb-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1 small">
+                    <li class="breadcrumb-item"><a asp-controller="Beranda" asp-action="Index">Dasbor</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index">Perawat</a></li>
+                    <li class="breadcrumb-item active">Ubah</li>
+                </ol>
+            </nav>
+            <h4 class="fw-bold text-dark"><i class="bi bi-pencil-square text-warning me-2"></i>Ubah Perawat: @Model.NamaPerawat</h4>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <form asp-action="Ubah" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="NamaPerawat" class="form-label small fw-bold text-secondary">Nama Lengkap Perawat</label>
+                        <input asp-for="NamaPerawat" class="form-control" required autofocus />
+                        <span asp-validation-for="NamaPerawat" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NomorSTR" class="form-label small fw-bold text-secondary">Nomor STR</label>
+                        <input asp-for="NomorSTR" class="form-control" />
+                        <span asp-validation-for="NomorSTR" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NomorTelepon" class="form-label small fw-bold text-secondary">Nomor Telepon</label>
+                        <input asp-for="NomorTelepon" class="form-control" />
+                    </div>
+
+                    <div class="mb-4 form-check form-switch">
+                        <input asp-for="ApakahAktif" class="form-check-input" type="checkbox" />
+                        <label asp-for="ApakahAktif" class="form-check-label small fw-semibold text-secondary">Status Aktif Bertugas</label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning px-4 py-2">
+                            <i class="bi bi-check-circle me-1"></i> Simpan Perubahan
+                        </button>
+                        <a asp-action="Index" class="btn btn-light px-4 py-2 text-secondary">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

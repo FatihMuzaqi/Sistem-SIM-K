@@ -1,0 +1,111 @@
+@model Supplier
+@{
+    ViewData["Title"] = $"Detail Supplier - {Model.NamaSupplier}";
+    Layout = "_Layout";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+                <li class="breadcrumb-item"><a asp-controller="Beranda" asp-action="Index">Dasbor</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Supplier</a></li>
+                <li class="breadcrumb-item active">@Model.NamaSupplier</li>
+            </ol>
+        </nav>
+        <h4 class="fw-bold text-dark mb-0">
+            <i class="bi bi-truck text-primary me-2"></i>@Model.NamaSupplier
+            @if (Model.ApakahAktif)
+            {
+                <span class="badge bg-success-subtle text-success fs-7 ms-2">Aktif</span>
+            }
+            else
+            {
+                <span class="badge bg-danger-subtle text-danger fs-7 ms-2">Nonaktif</span>
+            }
+        </h4>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary px-3"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
+        <a asp-action="Ubah" asp-route-id="@Model.Id" class="btn btn-warning px-3 shadow-sm"><i class="bi bi-pencil-square me-1"></i> Ubah Data</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center mb-4">
+            <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+                <i class="bi bi-building display-5"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">@Model.NamaSupplier</h5>
+            <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 mb-3">Distributor Farmasi Rekanan</span>
+
+            <hr class="text-muted my-2 opacity-25" />
+
+            <div class="text-start mt-3 small">
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Kontak PIC</span>
+                    <span class="fw-bold">@(Model.NamaKontak ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">No. Telepon / WA</span>
+                    <span class="fw-semibold">@(Model.NomorTelepon ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-2 border-bottom">
+                    <span class="text-muted">Email</span>
+                    <span class="fw-semibold">@(Model.Email ?? "-")</span>
+                </div>
+                <div class="py-2 border-bottom">
+                    <div class="text-muted mb-1">Alamat Kantor/Gudang:</div>
+                    <div class="text-secondary">@(Model.Alamat ?? "Belum ada alamat tercatat.")</div>
+                </div>
+                <div class="d-flex justify-content-between py-2">
+                    <span class="text-muted">Riwayat Faktur Pengadaan</span>
+                    <span class="badge bg-primary">@Model.DaftarPembelian.Count Faktur</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-receipt text-primary me-2"></i>Riwayat Pengadaan / Faktur Pembelian</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table tabel-modern mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>No. Faktur</th>
+                            <th>Tanggal</th>
+                            <th>Total Pembelian</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.DaftarPembelian.Any())
+                        {
+                            @foreach (var beli in Model.DaftarPembelian.OrderByDescending(b => b.TanggalPembelian))
+                            {
+                                <tr>
+                                    <td><code>@beli.NomorFaktur</code></td>
+                                    <td>@beli.TanggalPembelian.ToString("dd/MM/yyyy")</td>
+                                    <td class="fw-bold text-dark">Rp @beli.TotalPembelian.ToString("N0", new System.Globalization.CultureInfo("id-ID"))</td>
+                                    <td><span class="badge bg-success-subtle text-success">@beli.StatusPembelian</span></td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted small">
+                                    Belum ada faktur pembelian obat yang tercatat dari distributor ini.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

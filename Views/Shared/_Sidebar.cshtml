@@ -27,6 +27,11 @@
         </a>
 
         <div class="sidebar-heading">Pelayanan Pasien</div>
+        <a asp-controller="Pasien" asp-action="Index" class="sidebar-link @(pengontrolSaatIni == "Pasien" ? "aktif" : "")">
+            <i class="bi bi-people"></i>
+            <span>Data Pasien</span>
+        </a>
+
         <a href="#menuPendaftaran" class="sidebar-link" data-bs-toggle="collapse" role="button" aria-expanded="false">
             <i class="bi bi-card-checklist"></i>
             <span class="flex-grow-1">Pendaftaran & Antrean</span>
@@ -36,11 +41,6 @@
             <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-person-plus"></i> Pendaftaran Baru</a>
             <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-list-ol"></i> Antrean Hari Ini</a>
         </div>
-
-        <a href="#" class="sidebar-link">
-            <i class="bi bi-people"></i>
-            <span>Data Pasien</span>
-        </a>
 
         <a href="#" class="sidebar-link">
             <i class="bi bi-heart-pulse"></i>
@@ -53,15 +53,15 @@
         </a>
 
         <div class="sidebar-heading">Farmasi & Kasir</div>
-        <a href="#menuFarmasi" class="sidebar-link" data-bs-toggle="collapse" role="button" aria-expanded="false">
+        <a href="#menuFarmasi" class="sidebar-link @(pengontrolSaatIni is "KategoriObat" or "SatuanObat" or "Supplier" ? "aktif" : "")" data-bs-toggle="collapse" role="button" aria-expanded="@(pengontrolSaatIni is "KategoriObat" or "SatuanObat" or "Supplier" ? "true" : "false")">
             <i class="bi bi-capsule-pill"></i>
-            <span class="flex-grow-1">Farmasi & Obat</span>
+            <span class="flex-grow-1">Farmasi & Logistik</span>
             <i class="bi bi-chevron-down small"></i>
         </a>
-        <div class="collapse ps-3 pe-2" id="menuFarmasi">
-            <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-prescription2"></i> Resep Dokter</a>
-            <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-boxes"></i> Data Obat & Stok</a>
-            <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-arrow-left-right"></i> Mutasi Obat</a>
+        <div class="collapse ps-3 pe-2 @(pengontrolSaatIni is "KategoriObat" or "SatuanObat" or "Supplier" ? "show" : "")" id="menuFarmasi">
+            <a asp-controller="KategoriObat" asp-action="Index" class="sidebar-link py-1 text-sm @(pengontrolSaatIni == "KategoriObat" ? "aktif" : "")"><i class="bi bi-tags"></i> Kategori Obat</a>
+            <a asp-controller="SatuanObat" asp-action="Index" class="sidebar-link py-1 text-sm @(pengontrolSaatIni == "SatuanObat" ? "aktif" : "")"><i class="bi bi-box-seam"></i> Satuan Obat</a>
+            <a asp-controller="Supplier" asp-action="Index" class="sidebar-link py-1 text-sm @(pengontrolSaatIni == "Supplier" ? "aktif" : "")"><i class="bi bi-truck"></i> Supplier Obat</a>
         </div>
 
         <a href="#menuKasir" class="sidebar-link" data-bs-toggle="collapse" role="button" aria-expanded="false">
@@ -74,12 +74,22 @@
             <a href="#" class="sidebar-link py-1 text-sm"><i class="bi bi-safe"></i> Rekap Kas Harian</a>
         </div>
 
-        <div class="sidebar-heading">Pengaturan & Laporan</div>
-        <a href="#" class="sidebar-link">
+        <div class="sidebar-heading">Master Data Klinik</div>
+        <a href="#menuMasterData" class="sidebar-link @(pengontrolSaatIni is "Dokter" or "Perawat" or "Poli" or "JadwalDokter" or "Tindakan" or "TarifLayanan" ? "aktif" : "")" data-bs-toggle="collapse" role="button" aria-expanded="@(pengontrolSaatIni is "Dokter" or "Perawat" or "Poli" or "JadwalDokter" or "Tindakan" or "TarifLayanan" ? "true" : "false")">
             <i class="bi bi-database-gear"></i>
-            <span>Master Data</span>
+            <span class="flex-grow-1">Master Klinik</span>
+            <i class="bi bi-chevron-down small"></i>
         </a>
+        <div class="collapse ps-3 pe-2 @(pengontrolSaatIni is "Dokter" or "Perawat" or "Poli" or "JadwalDokter" or "Tindakan" or "TarifLayanan" ? "show" : "")" id="menuMasterData">
+            <a asp-controller="Poli" asp-action="Index" class="sidebar-link py-1 text-sm @(pengontrolSaatIni == "Poli" ? "aktif" : "")"><i class="bi bi-hospital"></i> Poliklinik</a>
+            <a asp-controller="Dokter" asp-action="Index" class="sidebar-link py-1 text-sm @(pengontrolSaatIni == "Dokter" ? "aktif" : "")"><i class="bi bi-person-badge"></i> Data Dokter</a>
+            <a asp-controller="Perawat" asp-action="Index" class="sidebar-link py-1 text-sm @(pengontrolSaatIni == "Perawat" ? "aktif" : "")"><i class="bi bi-heart-pulse"></i> Data Perawat</a>
+            <a asp-controller="JadwalDokter" asp-action="Index" class="sidebar-link py-1 text-sm @(pengontrolSaatIni == "JadwalDokter" ? "aktif" : "")"><i class="bi bi-calendar-week"></i> Jadwal Dokter</a>
+            <a asp-controller="Tindakan" asp-action="Index" class="sidebar-link py-1 text-sm @(pengontrolSaatIni == "Tindakan" ? "aktif" : "")"><i class="bi bi-activity"></i> Tindakan Medis</a>
+            <a asp-controller="TarifLayanan" asp-action="Index" class="sidebar-link py-1 text-sm @(pengontrolSaatIni == "TarifLayanan" ? "aktif" : "")"><i class="bi bi-tag"></i> Tarif Layanan</a>
+        </div>
 
+        <div class="sidebar-heading">Laporan & Pengaturan</div>
         <a href="#" class="sidebar-link">
             <i class="bi bi-bar-chart-line"></i>
             <span>Laporan Klinik</span>

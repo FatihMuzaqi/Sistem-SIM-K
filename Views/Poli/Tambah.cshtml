@@ -1,0 +1,58 @@
+@model Poli
+@{
+    ViewData["Title"] = "Tambah Poliklinik";
+    Layout = "_Layout";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="mb-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1 small">
+                    <li class="breadcrumb-item"><a asp-controller="Beranda" asp-action="Index">Dasbor</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index">Poliklinik</a></li>
+                    <li class="breadcrumb-item active">Tambah</li>
+                </ol>
+            </nav>
+            <h4 class="fw-bold text-dark"><i class="bi bi-plus-circle text-primary me-2"></i>Tambah Poliklinik Baru</h4>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <form asp-action="Tambah" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="KodePoli" class="form-label small fw-bold text-secondary">Kode Poli (3-5 Huruf Unik)</label>
+                        <input asp-for="KodePoli" class="form-control text-uppercase font-monospace" placeholder="Contoh: UMU, GIG, KIA, MATA" maxlength="10" required autofocus />
+                        <span asp-validation-for="KodePoli" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NamaPoli" class="form-label small fw-bold text-secondary">Nama Poliklinik</label>
+                        <input asp-for="NamaPoli" class="form-control" placeholder="Contoh: Poli Penyakit Dalam" required />
+                        <span asp-validation-for="NamaPoli" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Deskripsi" class="form-label small fw-bold text-secondary">Deskripsi / Ruang Pelayanan</label>
+                        <textarea asp-for="Deskripsi" rows="3" class="form-control" placeholder="Keterangan singkat tentang lingkup pelayanan poli"></textarea>
+                    </div>
+
+                    <div class="mb-4 form-check form-switch">
+                        <input asp-for="ApakahAktif" class="form-check-input" type="checkbox" checked />
+                        <label asp-for="ApakahAktif" class="form-check-label small fw-semibold text-secondary">Status Aktif Beroperasi</label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary px-4 py-2">
+                            <i class="bi bi-save2 me-1"></i> Simpan Poliklinik
+                        </button>
+                        <a asp-action="Index" class="btn btn-light px-4 py-2 text-secondary">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

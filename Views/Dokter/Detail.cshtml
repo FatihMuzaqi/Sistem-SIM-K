@@ -1,0 +1,116 @@
+@model Dokter
+@{
+    ViewData["Title"] = $"Detail Dokter - {Model.NamaDokter}";
+    Layout = "_Layout";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+                <li class="breadcrumb-item"><a asp-controller="Beranda" asp-action="Index">Dasbor</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Dokter</a></li>
+                <li class="breadcrumb-item active">@Model.NamaDokter</li>
+            </ol>
+        </nav>
+        <h4 class="fw-bold text-dark mb-0">
+            <i class="bi bi-person-badge text-primary me-2"></i>@Model.NamaDokter
+            @if (Model.ApakahAktif)
+            {
+                <span class="badge bg-success-subtle text-success fs-7 ms-2">Aktif Praktik</span>
+            }
+            else
+            {
+                <span class="badge bg-danger-subtle text-danger fs-7 ms-2">Nonaktif</span>
+            }
+        </h4>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" class="btn btn-outline-secondary px-3"><i class="bi bi-arrow-left me-1"></i> Kembali</a>
+        <a asp-action="Ubah" asp-route-id="@Model.Id" class="btn btn-warning px-3 shadow-sm"><i class="bi bi-pencil-square me-1"></i> Ubah Data</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 text-center mb-4">
+            <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 80px; height: 80px;">
+                <i class="bi bi-person-fill display-5"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-1">@Model.NamaDokter</h5>
+            <div class="badge bg-primary-subtle text-primary border border-primary-subtle fs-6 mb-3 px-3 py-1.5">
+                @(Model.Poli?.NamaPoli ?? "Belum Ditugaskan")
+            </div>
+
+            <hr class="text-muted my-2 opacity-25" />
+
+            <div class="text-start mt-3 small">
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Nomor SIP</span>
+                    <code>@(Model.NomorSIP ?? "-")</code>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">Spesialisasi</span>
+                    <span class="fw-semibold">@(Model.Spesialisasi ?? "Dokter Umum")</span>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                    <span class="text-muted">No. Telepon</span>
+                    <span class="fw-semibold">@(Model.NomorTelepon ?? "-")</span>
+                </div>
+                <div class="d-flex justify-content-between py-1">
+                    <span class="text-muted">Email</span>
+                    <span class="fw-semibold">@(Model.Email ?? "-")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-calendar-check text-primary me-2"></i>Jadwal Praktik Dokter</h6>
+                <a asp-controller="JadwalDokter" asp-action="Tambah" asp-route-dokterId="@Model.Id" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-circle me-1"></i> Tambah Jadwal
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table tabel-modern mb-0 align-middle">
+                    <thead>
+                        <tr>
+                            <th>Hari</th>
+                            <th>Jam Praktik</th>
+                            <th>Kuota Pasien</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.DaftarJadwal.Any())
+                        {
+                            @foreach (var jadwal in Model.DaftarJadwal.OrderBy(j => j.Hari))
+                            {
+                                <tr>
+                                    <td><span class="badge bg-dark px-2.5 py-1">@jadwal.Hari</span></td>
+                                    <td>@jadwal.JamMulai.ToString(@"hh\:mm") - @jadwal.JamSelesai.ToString(@"hh\:mm") WIB</td>
+                                    <td>@jadwal.KuotaPasien Pasien</td>
+                                    <td>
+                                        <span class="badge @(jadwal.ApakahAktif ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger")">
+                                            @(jadwal.ApakahAktif ? "Aktif" : "Nonaktif")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted small">
+                                    Belum ada jadwal praktik terdaftar untuk dokter ini.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

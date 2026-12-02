@@ -1,0 +1,59 @@
+@model Poli
+@{
+    ViewData["Title"] = "Ubah Poliklinik";
+    Layout = "_Layout";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="mb-4">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1 small">
+                    <li class="breadcrumb-item"><a asp-controller="Beranda" asp-action="Index">Dasbor</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index">Poliklinik</a></li>
+                    <li class="breadcrumb-item active">Ubah</li>
+                </ol>
+            </nav>
+            <h4 class="fw-bold text-dark"><i class="bi bi-pencil-square text-warning me-2"></i>Ubah Poliklinik: @Model.NamaPoli</h4>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4">
+                <form asp-action="Ubah" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="KodePoli" class="form-label small fw-bold text-secondary">Kode Poli</label>
+                        <input asp-for="KodePoli" class="form-control text-uppercase font-monospace" maxlength="10" required />
+                        <span asp-validation-for="KodePoli" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="NamaPoli" class="form-label small fw-bold text-secondary">Nama Poliklinik</label>
+                        <input asp-for="NamaPoli" class="form-control" required />
+                        <span asp-validation-for="NamaPoli" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Deskripsi" class="form-label small fw-bold text-secondary">Deskripsi</label>
+                        <textarea asp-for="Deskripsi" rows="3" class="form-control"></textarea>
+                    </div>
+
+                    <div class="mb-4 form-check form-switch">
+                        <input asp-for="ApakahAktif" class="form-check-input" type="checkbox" />
+                        <label asp-for="ApakahAktif" class="form-check-label small fw-semibold text-secondary">Status Aktif Beroperasi</label>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning px-4 py-2">
+                            <i class="bi bi-check-circle me-1"></i> Simpan Perubahan
+                        </button>
+                        <a asp-action="Index" class="btn btn-light px-4 py-2 text-secondary">Batal</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

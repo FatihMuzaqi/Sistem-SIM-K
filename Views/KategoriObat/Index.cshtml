@@ -1,0 +1,135 @@
+@model HalamanPaginasi<KategoriObat>
+@{
+    ViewData["Title"] = "Master Kategori Obat";
+    Layout = "_Layout";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h4 class="fw-bold mb-1 text-dark"><i class="bi bi-tags-fill text-primary me-2"></i>Master Kategori Obat</h4>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0 small">
+                <li class="breadcrumb-item"><a asp-controller="Beranda" asp-action="Index">Dasbor</a></li>
+                <li class="breadcrumb-item active">Kategori Obat</li>
+            </ol>
+        </nav>
+    </div>
+    <a asp-action="Tambah" class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm px-3 py-2">
+        <i class="bi bi-plus-circle-fill"></i>
+        <span>Tambah Kategori</span>
+    </a>
+</div>
+
+<!-- Filter & Pencarian -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body p-3">
+        <form method="get" asp-action="Index" class="row g-2 align-items-center">
+            <div class="col-md-9">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="bi bi-search"></i></span>
+                    <input type="text" name="cari" value="@Model.KataKunci" class="form-control border-start-0 ps-1" placeholder="Cari Nama Kategori atau Keterangan..." />
+                </div>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-filter me-1"></i> Cari</button>
+                @if (!string.IsNullOrEmpty(Model.KataKunci))
+                {
+                    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-clockwise"></i></a>
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tabel Kategori Obat -->
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table tabel-modern mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Nama Kategori</th>
+                    <th>Keterangan</th>
+                    <th class="text-center">Jumlah Item Obat</th>
+                    <th class="text-center" style="width: 130px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.DaftarItem.Any())
+                {
+                    @foreach (var kategori in Model.DaftarItem)
+                    {
+                        <tr>
+                            <td class="fw-bold text-dark">@kategori.NamaKategori</td>
+                            <td>@(kategori.Keterangan ?? "-")</td>
+                            <td class="text-center">
+                                <span class="badge bg-info-subtle text-info border border-info-subtle px-2.5 py-1">
+                                    @kategori.DaftarObat.Count Obat
+                                </span>
+                            </td>
+                            <td class="text-center">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a asp-action="Ubah" asp-route-id="@kategori.Id" class="btn btn-outline-warning" title="Ubah"><i class="bi bi-pencil-square"></i></a>
+                                    <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalHapusKategori_@kategori.Id" title="Hapus">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+
+                                <!-- Modal Hapus Kategori -->
+                                <div class="modal fade" id="modalHapusKategori_@kategori.Id" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content rounded-4 border-0">
+                                            <div class="modal-header border-0 pb-0">
+                                                <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Konfirmasi Hapus</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body text-start py-3">
+                                                <p class="mb-0 text-muted">Apakah Anda yakin ingin menghapus kategori <strong>@kategori.NamaKategori</strong>?</p>
+                                            </div>
+                                            <div class="modal-footer border-0 pt-0">
+                                                <button type="button" class="btn btn-light px-3" data-bs-dismiss="modal">Batal</button>
+                                                <form asp-action="Hapus" asp-route-id="@kategori.Id" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <button type="submit" class="btn btn-danger px-3">Hapus</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="bi bi-tags display-4 d-block mb-2 opacity-50"></i>
+                            <h6 class="fw-semibold">Belum ada data kategori obat</h6>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (Model.TotalHalaman > 1)
+    {
+        <div class="card-footer bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+            <span class="text-muted small">Halaman <strong>@Model.HalamanSaatIni</strong> dari <strong>@Model.TotalHalaman</strong></span>
+            <ul class="pagination pagination-sm mb-0">
+                <li class="page-item @(!Model.AdaHalamanSebelumnya ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-halaman="@(Model.HalamanSaatIni - 1)" asp-route-cari="@Model.KataKunci"><i class="bi bi-chevron-left"></i></a>
+                </li>
+                @for (int p = 1; p <= Model.TotalHalaman; p++)
+                {
+                    <li class="page-item @(p == Model.HalamanSaatIni ? "active" : "")">
+                        <a class="page-link" asp-action="Index" asp-route-halaman="@p" asp-route-cari="@Model.KataKunci">@p</a>
+                    </li>
+                }
+                <li class="page-item @(!Model.AdaHalamanBerikutnya ? "disabled" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-halaman="@(Model.HalamanSaatIni + 1)" asp-route-cari="@Model.KataKunci"><i class="bi bi-chevron-right"></i></a>
+                </li>
+            </ul>
+        </div>
+    }
+</div>
