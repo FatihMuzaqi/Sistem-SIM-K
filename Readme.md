@@ -1,8 +1,8 @@
-# 🏥 SIMRS Klinik
+# 🏥 SIM Klinik
 
 ### Sistem Informasi Manajemen Klinik Berbasis Web
 
-**SIMRS Klinik** adalah aplikasi berbasis web yang dikembangkan untuk membantu klinik dalam mengelola operasional pelayanan kesehatan secara terintegrasi, mulai dari pendaftaran pasien, pemeriksaan dokter, pengelolaan rekam medis, pelayanan farmasi, hingga transaksi pembayaran.
+**SIM Klinik** adalah aplikasi berbasis web yang dikembangkan untuk membantu klinik dalam mengelola operasional pelayanan kesehatan secara terintegrasi, mulai dari pendaftaran pasien, pemeriksaan dokter, pengelolaan rekam medis, pelayanan farmasi, hingga transaksi pembayaran.
 
 Aplikasi ini dibangun menggunakan **ASP.NET Core MVC** dengan bahasa pemrograman C# dan database MySQL. Sistem dirancang dengan antarmuka yang modern, responsif, dan mudah digunakan oleh staf administrasi maupun tenaga medis.
 
