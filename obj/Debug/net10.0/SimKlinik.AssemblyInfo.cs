@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("SimKlinik")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1523fc4d3db79ac0976bf030edaee2ed64aa1f48")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+450c4eb02607534a0bf78fb548421134f74f3803")]
 [assembly: System.Reflection.AssemblyProductAttribute("SimKlinik")]
 [assembly: System.Reflection.AssemblyTitleAttribute("SimKlinik")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
