@@ -1,4 +1,4 @@
-# 🏥 SIM Klinik
+# 🏥 SIMR Klinik
 
 ### Sistem Informasi Manajemen Klinik Berbasis Web
 
@@ -20,6 +20,7 @@ Aplikasi ini dibangun menggunakan **ASP.NET Core MVC** dengan bahasa pemrograman
 - [Instalasi](#-instalasi-dan-konfigurasi)
 - [Menjalankan Aplikasi](#-menjalankan-aplikasi)
 - [Pengembangan](#-pengembangan-selanjutnya)
+  hahhhaa a
 
 ---
 
