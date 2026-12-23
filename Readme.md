@@ -31,6 +31,8 @@ SIMRS Klinik merupakan sistem informasi yang bertujuan untuk meningkatkan efekti
 
 SIMRS Klinik merupakan sistem informasi yang bertujuan untuk meningkatkan efektivitas dan efisiensi pengelolaan pelayanan klinik.
 
+SIMRS Klinik merupakan sistem informasi yang bertujuan untuk meningkatkan efektivitas dan efisiensi pengelolaan pelayanan klinik.
+
 Sistem ini menyediakan satu platform terpusat untuk mengelola data pasien, kunjungan, pemeriksaan, rekam medis, resep obat, stok obat, dan pembayaran.
 
 ### Tujuan Pengembangan
